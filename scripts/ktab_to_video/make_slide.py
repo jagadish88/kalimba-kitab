@@ -56,6 +56,9 @@ h1 {{ font: italic bold 112px/1.1 Pagella; letter-spacing: -1px; white-space: no
 .by {{ font: italic 36px Pagella; color: var(--soft); }}
 .who {{ font: bold 58px Pagella; margin-top: 14px; }}
 .year {{ font: bold 44px Heros; color: var(--accent); letter-spacing: 9px; margin-top: 22px; }}
+.credit {{ font: italic 27px/1.4 Pagella; color: var(--soft); margin-top: 44px; }}
+.credit div + div {{ margin-top: 2px; }}
+.credit .url {{ font: 22px Heros; letter-spacing: .5px; }}
 .wrap {{ position: absolute; right: 120px; top: 0; bottom: 0; display: flex; align-items: center; }}
 .card {{ width: {card_w}px; background: rgba(250, 247, 238, .72); border: 2px solid #e6dfd2;
   outline: 1px solid #ebe5d9; outline-offset: -12px; box-shadow: 0 10px 28px rgba(80, 60, 30, .12);
@@ -94,7 +97,7 @@ sub {{ font-size: 62%; vertical-align: 0; position: relative; top: .3em; }}
   <div class="rule"></div>
   <div class="by">{byline}</div>
   <div class="who">{author}</div>
-  <div class="year">{year}</div>
+  <div class="year">{year}</div>{credit}
 </div>
 <div class="wrap"><div class="card">
   <div class="cap">KALIMBA TAB NOTATION</div>
@@ -242,8 +245,14 @@ def main():
     ap.add_argument('--scale', default='C Major',
                     help='e.g. "G Major"; a | adds a smaller second line: "Kafi | Sa = G#"')
     ap.add_argument('--scale-notes', action='store_true',
-                    help='NOTES shows only 1..7 (the scale degrees), not every tine the tab plays')
+                    help="NOTES shows only the seven scale degrees, in the octave the tab plays most "
+                         "(e.g. 1' to 7'), not every tine the tab plays; on by default for C Major")
+    ap.add_argument('--all-tines', action='store_true',
+                    help='NOTES shows every tine the tab plays, even for C Major')
     ap.add_argument('--taal', help='taal of the tabla accompaniment (kalimba_video.py --taal), e.g. dadra')
+    ap.add_argument('--credit', action='append', default=[],
+                    help='a small line below the year, e.g. "Vocals: <singer>" (repeat for more lines; '
+                         'a line starting with http(s):// or a domain is set as a link, in a sans font)')
     ap.add_argument('--paper', default=os.path.join(ROOT, 'data/raw_data/image/paper_texture_brown.png'))
     ap.add_argument('--html', help='also save the page here (for checking the layout)')
     ap.add_argument('-o', '--out', default='slide.png')
@@ -262,9 +271,16 @@ def main():
     if not a.title:
         raise SystemExit('give a title (or a tab with @title)')
 
+    if a.scale.split('|')[0].strip().lower() == 'c major' and not a.all_tines:
+        a.scale_notes = True                           # C Major: the seven degrees are the whole story
     if a.scale_notes:                                  # just the seven degrees, one octave
-        tines = [(dd, 0) for dd in range(1, 8)]
-        shown = {k: v for k, v in retune.items() if k.endswith('4')}   # the row is tines 1..7 (octave 4)
+        octave = 0
+        if a.tab:                                      # the octave the tab plays most
+            import ktab
+            from collections import Counter
+            octave = Counter(n.octave for n in ktab.parse_file(a.tab).notes()).most_common(1)[0][0]
+        tines = [(dd, octave) for dd in range(1, 8)]
+        shown = {k: v for k, v in retune.items() if k.endswith(str(4 + octave))}   # the row's octave only
     else:
         shown = retune                                 # NOTES row lookups; the tuning line keeps the real tines
     # NOTES: every tine the tab plays, its digit with octave dots, and the note it sounds
@@ -318,6 +334,10 @@ def main():
     card_w = max(760, 116 + len(tines) * 58, 116 + len(legend) * col_w)
     page = PAGE.format(
         fonts=os.path.join(HERE, 'fonts'), paper=os.path.abspath(a.paper), ink=INK, soft=SOFT, accent=ACCENT,
+        credit=('<div class="credit">' + ''.join(
+            f'<div class="url">{html.escape(re.sub(r"^https?://(www\\.)?", "", c))}</div>'
+            if re.match(r"(https?://|www\\.|[a-z0-9-]+\\.[a-z]{2,}/)", c) else f'<div>{html.escape(c)}</div>'
+            for c in a.credit) + '</div>') if a.credit else '',
         title=html.escape(a.title), author=html.escape(a.author), byline=html.escape(a.byline), year=html.escape(str(a.year)),
         bpm=html.escape(str(a.bpm)), scale=html.escape(a.scale.split('|')[0].strip()).replace('#', '<sup>&#9839;</sup>'),
         scale_sub=(f'<div class="sub">{html.escape(a.scale.split("|", 1)[1].strip()).replace("#", "&#9839;")}</div>'
