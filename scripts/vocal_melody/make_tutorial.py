@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vocal "find the melody by ear" tutorial, put in front of a song's tab video.
 
-    intro slide (singer credited, source link)  ->  tutorial of the first lines  ->  the tab video
+    intro slide (singer credited)  ->  tutorial of the first lines  ->  the tab video
 
 Two steps, both from the repository root:
 
@@ -29,8 +29,10 @@ What it does:
     large. Or give --lines FILE.
   - timing: aligns the lines' syllables to the voice (align_lyrics.py).
   - video: tutorial_prototype.py, the slide (make_slide.py, tempo / scale / year from the
-    tab's <version>_youtube.txt, the singer and link as --credit), the tab video
-    (<version>.mp4) joined after the tutorial with a 0.4 s fade, add_intro.py.
+    tab's <version>_youtube.txt, the singer as --credit; the link goes in the YouTube text), the tab video
+    (<version>.mp4) joined after the tutorial with a 0.4 s fade, add_intro.py; and
+    <version>_tutorial_youtube.txt: the tab's YouTube text with the vocal source link and
+    the chapters moved past the tutorial.
 Everything goes to data/intermediate_data/vocal_melody/<song>/; the result is
 <version>_tutorial_with_intro.mp4.
 """
@@ -199,6 +201,32 @@ def card_facts(youtube_txt):
     return bpm, scale, year, taal.group(1) if taal else None
 
 
+def mmss(t):
+    t = round(t)
+    return f"{int(t // 60)}:{int(t % 60):02d}"
+
+
+def youtube_text(yt, out, singer, url, shift, tab_start):
+    """The tab's YouTube text for the video with the tutorial: a line on the tutorial and the
+    vocal source (the link is in the description, not on the slide), chapters moved by shift."""
+    t = open(yt, encoding="utf-8").read()
+    t = re.sub(r"(DESCRIPTION\n.*?\n)", lambda m: m.group(1) +
+               f"\nIt starts with a short tutorial: we listen to the first lines sung and find the notes by ear.\n"
+               f"🎤 Vocals in the tutorial: {singer} {url}\n"
+               f"The vocal clip is used for educational purposes only. If you are the copyright owner "
+               f"and would like it removed, please let me know and I will do so.\n", t, count=1, flags=re.S)
+    chap = []
+    for l in t.splitlines():
+        m = re.fullmatch(r"(\d+):(\d\d) (.+)", l)
+        if m:
+            old = int(m.group(1)) * 60 + int(m.group(2))
+            chap.append(f"{mmss(tab_start if old == 0 else old + shift)} {m.group(3)}")
+    t = re.sub(r"(?m)^\d+:\d\d .+\n?", "", t)
+    t = re.sub(r"\n{3,}", "\n\n", t)
+    t = re.sub(r"\n\n(#)", "\n\n" + "\n".join(["0:00 Tutorial: finding the notes by ear"] + chap) + "\n\n\\1", t, count=1)
+    open(out, "w", encoding="utf-8").write(t)
+
+
 def key_offset(vocals, lines, csv_path, clip_start):
     """Semitones from the tab's pitch to the singer's (mod 12, nearest), from held syllables."""
     import numpy as np, librosa
@@ -284,7 +312,7 @@ def main():
 
     slide = os.path.join(out_dir, f"{version}_tutorial_slide.png")
     cmd = [PY, os.path.join(VIDEO, "make_slide.py"), "--tab", tab, "--year", year, "--bpm", bpm, "--scale", scale,
-           "--credit", f"Vocals in the tutorial: {a.singer}", "--credit", url, "-o", slide]
+           "--credit", f"Vocals in the tutorial: {a.singer}", "-o", slide]
     if taal:
         cmd += ["--taal", taal.lower()]
     run(cmd)
@@ -299,6 +327,13 @@ def main():
     final = os.path.join(out_dir, f"{version}_tutorial_with_intro.mp4")
     run([PY, os.path.join(VIDEO, "add_intro.py"), slide, PAPER, joined, "-o", final],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    intro = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                  final], capture_output=True, text=True, check=True).stdout) - \
+        float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                              joined], capture_output=True, text=True, check=True).stdout)
+    yt_out = os.path.join(out_dir, f"{version}_tutorial_youtube.txt")
+    youtube_text(yt, yt_out, a.singer, url, dur - 0.4, dur - 0.4 + intro)
+    print(f"wrote {rel(yt_out)}")
     print(f"\nwrote {rel(final)}  (tutorial {dur:.0f} s; the tab video starts at "
           f"{int((dur + 2.1) // 60)}:{(dur + 2.1) % 60:04.1f})")
 

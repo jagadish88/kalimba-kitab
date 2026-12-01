@@ -8,6 +8,8 @@ first), in three steps:
      line's first word: the singer up to the new word (a faint "?" under it), the
      kalimba plays the words already found (at --bpm), then the new word's notes
      are plucked and appear one by one, in a warm accent that settles to black.
+     Neighbouring words with the same notes, and a two-note word next to a
+     one-note word, are found together in one round.
   3. Play it - the kalimba plays the line at --bpm, the word being played bold,
      as in kalimba_video.py.
 It ends on plain paper (the same paper as kalimba_video.py), ready to be joined
@@ -123,6 +125,23 @@ def sing(t, li, last_syl, cap, **extra):
         show(t + T[k][0] - v0, t + nxt - v0, li, caption=cap, bold_syl=k, **extra)
     return t + v1 - v0
 
+def word_notes(wd):
+    return [(n.degree, n.octave, n.beats) for s in wd.syllables for n in s.notes]
+
+def rounds(ln):
+    """Words found together in one round: neighbours with the same notes (chalo chalo),
+    and a two-note word next to a one-note word (deke lawo)."""
+    groups = []
+    for wi, wd in enumerate(ln.words):
+        if groups:
+            prev = groups[-1]
+            same = all(word_notes(ln.words[p]) == word_notes(wd) for p in prev)
+            pair = len(prev) == 1 and sorted([len(word_notes(ln.words[prev[0]])), len(word_notes(wd))]) == [1, 2]
+            if same or pair:
+                prev.append(wi); continue
+        groups.append([wi])
+    return groups
+
 t = 0.0
 for li, ln in enumerate(LINES):
     if li:
@@ -133,19 +152,20 @@ for li, ln in enumerate(LINES):
     show(t, t + 1.0, li, caption="Listen"); t += 1.0
     CAP = "Find the notes"
     show(t, t + 1.0, li, caption=CAP); t += 1.0
-    for wi, wd in enumerate(ln.words):
-        last = max(k for k, (w, _, _) in enumerate(SYLS[li]) if w == wi)
-        t = sing(t, li, last, CAP, ask=wi)
-        show(t, t + 0.6, li, caption=CAP, ask=wi); t += 0.6
-        if wi:                                           # the words already found, at tempo
-            tl = LINE_TL[li]; k_end = tl.words[wi].start
+    for grp in rounds(ln):
+        g0 = grp[0]
+        last = max(k for k, (w, _, _) in enumerate(SYLS[li]) if w == grp[-1])
+        t = sing(t, li, last, CAP, ask=g0)
+        show(t, t + 0.6, li, caption=CAP, ask=g0); t += 0.6
+        if g0:                                           # the words already found, at tempo
+            tl = LINE_TL[li]; k_end = tl.words[g0].start
             put(fades(LINE_AUDIO[li][:int((k_end + 0.05) * SR)], 0.0, 0.05), t)
-            for w in tl.words[:wi]:
-                show(t + w.start, t + tl.words[w.word + 1].start, li, caption=CAP, bold_word=w.word, ask=wi)
+            for w in tl.words[:g0]:
+                show(t + w.start, t + tl.words[w.word + 1].start, li, caption=CAP, bold_word=w.word, ask=g0)
             t += k_end
-        evs = [(si, ei, ev) for si, s in enumerate(wd.syllables)
+        evs = [(wi, si, ei, ev) for wi in grp for si, s in enumerate(ln.words[wi].syllables)
                for ei, ev in enumerate(s.events) if isinstance(ev, ktab.Note)]
-        for j, (si, ei, n) in enumerate(evs):
+        for j, (wi, si, ei, n) in enumerate(evs):
             put(fades(PLUCK[(n.degree, n.octave)][:int(1.1 * SR)], 0.0, 0.3), t)
             seen.append((li, wi, si, ei, t))
             step = 0.5 if j + 1 < len(evs) else 1.2
