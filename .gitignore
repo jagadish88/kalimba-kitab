@@ -31,3 +31,6 @@ data/intermediate_data/**/*_slide.png
 # SNLTR's notation tables as saved from their site (not for re-hosting); our transcription
 # of them is data/intermediate_data/swaralipi/ (scripts/swaralipi_player/notation.py)
 data/raw_data/swaralipi_text/
+
+# YouTube API credentials and token (scripts/youtube/youtube_api.py)
+/.secrets/

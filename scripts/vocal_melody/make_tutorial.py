@@ -153,7 +153,13 @@ def song_files(song, version):
     if not version:
         vs = sorted((f[:-5] for f in os.listdir(d) if re.fullmatch(r"v\d+\.ktab", f)), key=lambda v: int(v[1:]))
         version = vs[-1]
-    return version, os.path.join(d, version + ".ktab"), os.path.join(d, version + ".mp4"), \
+    video = os.path.join(d, version + ".mp4")
+    if not os.path.exists(video):  # only a taal render, e.g. v2_dadra.mp4
+        taal = sorted(f for f in os.listdir(d)
+                      if re.fullmatch(re.escape(version) + r"_[a-z]+\.mp4", f) and "intro" not in f)
+        if taal:
+            video = os.path.join(d, taal[0])
+    return version, os.path.join(d, version + ".ktab"), video, \
         os.path.join(d, version + "_youtube.txt")
 
 
@@ -227,6 +233,20 @@ def youtube_text(yt, out, singer, url, shift, tab_start):
     open(out, "w", encoding="utf-8").write(t)
 
 
+def gate_threshold(vocals, csv_path, clip_start, cap=0.03):
+    """Expander threshold below the singer's softest syllable (half its RMS), so soft words are not
+    pulled down with the reverb; capped at the old fixed 0.03 for loud recordings."""
+    import numpy as np, librosa
+    y, sr = librosa.load(vocals, sr=None, mono=True)
+    levels = []
+    for r in csv.DictReader(open(csv_path, encoding="utf-8")):
+        a, b = float(r["start"]) - clip_start, float(r["end"]) - clip_start
+        if b - a >= 0.15:                      # very short syllables are mostly consonant
+            seg = y[int(a * sr):int(b * sr)]
+            levels.append(float(np.sqrt(np.mean(seg ** 2))))
+    return min(cap, 0.5 * min(levels)) if levels else cap
+
+
 def key_offset(vocals, lines, csv_path, clip_start):
     """Semitones from the tab's pitch to the singer's (mod 12, nearest), from held syllables."""
     import numpy as np, librosa
@@ -257,12 +277,16 @@ def main():
     ap.add_argument("song"); ap.add_argument("url")
     ap.add_argument("--singer", required=True)
     ap.add_argument("--scan", metavar="A-B", help="print what is sung in this range (e.g. 0:00-1:30) and stop")
-    ap.add_argument("--range", metavar="A-B", help="the time range of the tutorial lines, sung once")
+    ap.add_argument("--range", metavar="A-B", help="the time range of the tutorial lines, sung once; or comma-separated pieces joined in order (e.g. 0:00.8-0:11.4,0:29.1-0:39), to skip repeats")
     ap.add_argument("--version", help="the tab version (default: the latest vN.ktab)")
     ap.add_argument("--lines", help="a .ktab file of the tutorial lines (default: the first stanza, split)")
     ap.add_argument("--max-notes", type=int, default=10,
                     help="split a line with more notes and hold dashes than this (default 10)")
     ap.add_argument("--shift", type=float, help="move her voice by this many semitones to the tab's key")
+    ap.add_argument("--vocal-db", type=float, default=-6.0, help="voice level under the kalimba, by RMS (default -6)")
+    ap.add_argument("--card-width", type=int, help="make_slide.py --card-width (a narrower notation box)")
+    ap.add_argument("--dry", type=float, default=3.0,
+                    help="expander ratio that cuts the recording's reverb tails between syllables (1 = off)")
     a = ap.parse_args()
 
     out_dir = os.path.join(ROOT, "data/intermediate_data/vocal_melody", a.song)
@@ -276,9 +300,24 @@ def main():
         return
     if not a.range:
         sys.exit("give --range A-B (find it with --scan)")
-    t0, t1 = a.range.split("-")
-    name = f"{src}_{t0.replace(':', '')}-{t1.replace(':', '')}"
-    vocals = separate(audio, t0, t1, out_dir, name)
+    pieces = [p.strip().split("-") for p in a.range.split(",")]
+    stamp = lambda t: t.replace(':', '')
+    if len(pieces) == 1:
+        t0, t1 = pieces[0]
+        name = f"{src}_{stamp(t0)}-{stamp(t1)}"
+        vocals = separate(audio, t0, t1, out_dir, name)
+        clip_start = secs(t0)
+    else:  # e.g. each line's first rendition: isolate the whole span, then join the pieces
+        t0, t1 = pieces[0][0], pieces[-1][1]
+        span = separate(audio, t0, t1, out_dir, f"{src}_{stamp(t0)}-{stamp(t1)}")
+        name = f"{src}_" + "+".join(f"{stamp(p)}-{stamp(q)}" for p, q in pieces)
+        vocals = os.path.join(out_dir, name + ".wav")
+        trims = "".join(f"[0:a]atrim={secs(p) - secs(t0):.3f}:{secs(q) - secs(t0):.3f},asetpts=PTS-STARTPTS[p{i}];"
+                        for i, (p, q) in enumerate(pieces))
+        run(["ffmpeg", "-loglevel", "error", "-y", "-i", span, "-filter_complex",
+             trims + "".join(f"[p{i}]" for i in range(len(pieces))) + f"concat=n={len(pieces)}:v=0:a=1[a]",
+             "-map", "[a]", vocals])
+        clip_start = 0.0  # syllable times are in the joined clip, not the recording
 
     version, tab, tab_video, yt = song_files(a.song, a.version)
     lines_file = a.lines or os.path.join(out_dir, "tutorial_lines.ktab")
@@ -291,10 +330,10 @@ def main():
     syl_txt = os.path.join(out_dir, name + "_syllables.txt")
     syl_csv = os.path.join(out_dir, name + "_syllables.csv")
     open(syl_txt, "w", encoding="utf-8").write(" ".join(syllables(lines)) + "\n")
-    run([PY, os.path.join(HERE, "align_lyrics.py"), vocals, syl_txt, syl_csv, "--offset", secs(t0)],
+    run([PY, os.path.join(HERE, "align_lyrics.py"), vocals, syl_txt, syl_csv, "--offset", clip_start],
         stderr=subprocess.DEVNULL)
 
-    off, n = key_offset(vocals, lines, syl_csv, secs(t0))
+    off, n = key_offset(vocals, lines, syl_csv, clip_start)
     print(f"singer vs tab: {off:+.2f} semitones (from {n} held syllables, octaves ignored)")
     if a.shift is None and abs(off) > 0.5:
         sys.exit(f"her key differs from the tab's by about {round(off):+d} semitones; "
@@ -304,17 +343,28 @@ def main():
         run(["ffmpeg", "-loglevel", "error", "-y", "-i", vocals, "-af",
              f"rubberband=pitch={2 ** (a.shift / 12):.6f}:formant=preserved", shifted])
         vocals = shifted
+    # mellow: soften the highs; dry: a gentle expander pulls the room reverb down between syllables
+    soft = vocals[:-4] + "_soft.wav"
+    af = "highshelf=f=4000:g=-4,lowpass=f=9000"
+    if a.dry > 1:
+        thr = gate_threshold(vocals, syl_csv, clip_start)
+        print(f"expander threshold {thr:.4f} (half the softest syllable's RMS, at most 0.03)")
+        af += f",agate=threshold={thr:.4f}:ratio={a.dry:g}:range=0.1:attack=5:release=80"
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", vocals, "-af", af, soft])
+    vocals = soft
 
     bpm, scale, year, taal = card_facts(yt)
     tut = os.path.join(out_dir, f"{version}_tutorial_only.mp4")
     run([PY, os.path.join(VIDEO, "tutorial_prototype.py"), lines_file, vocals, syl_csv,
-         "--clip-start", secs(t0), "--bpm", bpm, "-o", tut])
+         "--clip-start", clip_start, "--bpm", bpm, "--vocal-db", str(a.vocal_db), "-o", tut])
 
     slide = os.path.join(out_dir, f"{version}_tutorial_slide.png")
     cmd = [PY, os.path.join(VIDEO, "make_slide.py"), "--tab", tab, "--year", year, "--bpm", bpm, "--scale", scale,
            "--credit", f"Vocals in the tutorial: {a.singer}", "-o", slide]
     if taal:
         cmd += ["--taal", taal.lower()]
+    if a.card_width:
+        cmd += ["--card-width", str(a.card_width)]
     run(cmd)
 
     joined = os.path.join(out_dir, f"{version}_tutorial.mp4")

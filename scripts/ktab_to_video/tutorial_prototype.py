@@ -37,6 +37,7 @@ ap.add_argument("tab"); ap.add_argument("vocals"); ap.add_argument("syllables")
 ap.add_argument("--clip-start", type=float, default=0.0, help="time of the vocals file's start in the recording")
 ap.add_argument("--bpm", type=float, default=160)
 ap.add_argument("--paper", default=os.path.join(ROOT, "data/raw_data/image/paper_texture_brown.png"))
+ap.add_argument("--vocal-db", type=float, default=-1.0, help="voice level relative to the kalimba lines, by RMS (dB)")
 ap.add_argument("-o", "--out", default="tutorial.mp4")
 args = ap.parse_args()
 
@@ -103,7 +104,7 @@ def vocal(t0, t1):
 def rms(a):
     a = a[np.abs(a).max(1) > 1e-3]
     return np.sqrt(np.mean(a ** 2)) if len(a) else 1.0
-VGAIN = rms(np.concatenate(LINE_AUDIO)) / rms(vocal(SYL_T[0][0][0], SYL_T[-1][-1][1])) * 10 ** (-1 / 20)
+VGAIN = rms(np.concatenate(LINE_AUDIO)) / rms(vocal(SYL_T[0][0][0], SYL_T[-1][-1][1])) * 10 ** (args.vocal_db / 20)
 
 # ---------------- the script ----------------
 track = np.zeros((int(600 * SR), 2))
@@ -117,7 +118,7 @@ def show(t0, t1, li, **st):
 
 def sing(t, li, last_syl, cap, **extra):
     """the singer from the line's start to the end of syllable last_syl; returns the new time."""
-    T = SYL_T[li]; v0, v1 = T[0][0] - 0.08, T[last_syl][1]
+    T = SYL_T[li]; v0, v1 = max(0.0, T[0][0] - 0.08), T[last_syl][1]  # a clip may start right at the voice
     put(vocal(v0, v1), t, VGAIN)
     show(t, t + T[0][0] - v0, li, caption=cap, **extra)
     for k in range(last_syl + 1):

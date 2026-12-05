@@ -1,0 +1,1 @@
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000111/v3.ktab data/raw_data/image/paper_texture_brown.png --bpm 90 --taal dadra --sam 0 -o data/intermediate_data/ktab/rs000111/v3_dadra.mp4

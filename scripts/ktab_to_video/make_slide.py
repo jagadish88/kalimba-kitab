@@ -254,6 +254,8 @@ def main():
                     help='a small line below the year, e.g. "Vocals: <singer>" (repeat for more lines; '
                          'a line starting with http(s):// or a domain is set as a link, in a sans font)')
     ap.add_argument('--paper', default=os.path.join(ROOT, 'data/raw_data/image/paper_texture_brown.png'))
+    ap.add_argument('--card-width', type=int,
+                    help='width of the notation card in px (default: auto, at least 760); smaller = narrower box')
     ap.add_argument('--html', help='also save the page here (for checking the layout)')
     ap.add_argument('-o', '--out', default='slide.png')
     a = ap.parse_args()
@@ -332,6 +334,9 @@ def main():
                      f'<div class="sub">{sum(len(x) for x in v)} matras &middot; {parts}</div></div>')
     col_w = 126 if len(legend) >= 6 else 136 if len(legend) == 5 else 150
     card_w = max(760, 116 + len(tines) * 58, 116 + len(legend) * col_w)
+    if a.card_width:                  # a narrower card: the legend columns shrink to fit
+        card_w = max(a.card_width, 116 + len(tines) * 48)
+        col_w = min(col_w, (card_w - 116) // len(legend))
     page = PAGE.format(
         fonts=os.path.join(HERE, 'fonts'), paper=os.path.abspath(a.paper), ink=INK, soft=SOFT, accent=ACCENT,
         credit=('<div class="credit">' + ''.join(

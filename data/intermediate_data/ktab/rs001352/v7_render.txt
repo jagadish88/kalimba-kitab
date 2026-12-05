@@ -1,0 +1,1 @@
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs001352/v7.ktab data/raw_data/image/paper_texture_brown.png --bpm 120 -o data/intermediate_data/ktab/rs001352/v7.mp4

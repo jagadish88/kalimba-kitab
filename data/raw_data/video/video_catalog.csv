@@ -264,7 +264,7 @@ rs000464,src001656,,vocal_melody
 rs000464,src001657,,vocal_melody
 rs000464,src001658,,vocal_melody
 rs000472,src000247,data/raw_data/video/rs000472_src000247.mp4,piano_roll
-rs000472,src000312,,piano_staff
+rs000472,src000312,data/raw_data/video/rs000472_src000312.mp4,piano_staff
 rs000472,src000489,data/raw_data/video/rs000472_src000489.mp4,kalimba
 rs000472,src001659,,vocal_melody
 rs000472,src001660,,vocal_melody
@@ -446,7 +446,7 @@ rs000918,src001774,,vocal_melody
 rs000920,src000362,data/raw_data/video/rs000920_src000362.mp4,piano_roll
 rs000920,src000418,data/raw_data/video/rs000920_src000418.mp4,piano_staff
 rs000920,src000467,,kalimba
-rs000920,src001775,,vocal_melody
+rs000920,src001775,data/raw_data/audio/rs000920_src001775.m4a,vocal_melody
 rs000920,src001776,,vocal_melody
 rs000920,src002141,,vocal_melody
 rs000948,src000232,data/raw_data/video/rs000948_src000232.mp4,piano_roll
@@ -587,13 +587,13 @@ rs001313,src001858,,vocal_melody
 rs001313,src001859,,vocal_melody
 rs001313,src001860,,vocal_melody
 rs001352,src000249,data/raw_data/video/rs001352_src000249.mp4,piano_roll
-rs001352,src000263,,piano_staff
+rs001352,src000263,data/raw_data/video/rs001352_src000263.mp4,piano_staff
 rs001352,src000474,data/raw_data/video/rs001352_src000474.mp4,kalimba
 rs001352,src000475,data/raw_data/video/rs001352_src000475.mp4,kalimba
 rs001352,src000476,data/raw_data/video/rs001352_src000476.mp4,kalimba
 rs001352,src001861,,vocal_melody
-rs001352,src001862,,vocal_melody
-rs001352,src001863,,vocal_melody
+rs001352,src001862,data/raw_data/audio/rs001352_src001862.m4a,vocal_melody
+rs001352,src001863,data/raw_data/audio/rs001352_src001863.m4a,vocal_melody
 rs001363,src000209,,piano_staff
 rs001363,src000415,data/raw_data/video/rs001363_src000415.mp4,piano_roll
 rs001363,src000435,,piano_staff
@@ -977,7 +977,7 @@ rs001068,src002196,,vocal_melody
 rs000476,src002197,,vocal_melody
 rs000472,src002198,,vocal_melody
 rs000223,src002199,,vocal_melody
-rs000111,src002200,,vocal_melody
+rs000111,src002200,data/raw_data/audio/rs000111_src002200.m4a,vocal_melody
 rs001735,src002201,,vocal_melody
 rs001703,src002202,,vocal_melody
 rs001687,src002203,,vocal_melody
@@ -985,3 +985,4 @@ rs001277,src002204,,vocal_melody
 rs001083,src002205,,vocal_melody
 rs000975,src002206,,vocal_melody
 rs000833,src002207,,vocal_melody
+rs000920,src002208,data/raw_data/audio/rs000920_src002208.m4a,vocal_melody

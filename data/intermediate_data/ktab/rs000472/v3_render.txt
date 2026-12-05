@@ -1,0 +1,4 @@
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000472/v3.ktab data/raw_data/image/paper_texture_brown.png --bpm 120 -o data/intermediate_data/ktab/rs000472/v3.mp4
+# paper: paper_texture_brown.png grained as kalimba_video.make_paper (seed 7), saved as grained_paper.png
+python scripts/ktab_to_video/make_slide.py --tab data/intermediate_data/ktab/rs000472/v3.ktab --year 1924 --bpm 120 --scale 'G Mixolydian' --paper /tmp/claude-1000/-home-jagadish-Desktop-kalimba-video-kalimba-kitab/d4f5d5e5-10b2-46be-9d02-39db31a67e7d/scratchpad/grained_paper.png -o data/intermediate_data/ktab/rs000472/v3_slide.png
+python scripts/ktab_to_video/add_intro.py data/intermediate_data/ktab/rs000472/v3_slide.png /tmp/claude-1000/-home-jagadish-Desktop-kalimba-video-kalimba-kitab/d4f5d5e5-10b2-46be-9d02-39db31a67e7d/scratchpad/grained_paper.png data/intermediate_data/ktab/rs000472/v3.mp4 -o data/intermediate_data/ktab/rs000472/v3_with_intro.mp4
