@@ -1,0 +1,3 @@
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000476/v3.ktab data/raw_data/image/paper_texture_brown.png --bpm 168 -o data/intermediate_data/ktab/rs000476/v3.mp4
+python scripts/vocal_melody/make_tutorial.py rs000476 https://www.youtube.com/watch?v=SarfsEZ0-AA --singer 'Rezwana Choudhury Bannya' --range 0:12.2-0:17.85 --shift 4 --version v3 --lines data/intermediate_data/vocal_melody/rs000476/tutorial_hook.ktab --card-width 620
+python scripts/vocal_melody/make_tutorial.py rs000476 https://www.youtube.com/watch?v=SarfsEZ0-AA --singer 'Rezwana Choudhury Bannya' --range 0:12.2-0:23.1 --shift 4 --version v3 --lines data/intermediate_data/vocal_melody/rs000476/tutorial_hook.ktab --pairs 3 --card-width 620

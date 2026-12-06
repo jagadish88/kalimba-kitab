@@ -1,0 +1,2 @@
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs001068/v4.ktab data/raw_data/image/paper_texture_brown.png --bpm 105 -o data/intermediate_data/ktab/rs001068/v4.mp4
+python scripts/vocal_melody/make_tutorial.py rs001068 https://www.youtube.com/watch?v=sx1q6AnMTTw --singer 'Hemanta Mukherjee' --range 0:03.9-0:17.3 --version v4 --lines data/intermediate_data/vocal_melody/rs001068/tutorial_sthayi.ktab --pairs 1,2 --whole 3,4,5 --card-width 620

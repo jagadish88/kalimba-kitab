@@ -233,6 +233,22 @@ def youtube_text(yt, out, singer, url, shift, tab_start):
     open(out, "w", encoding="utf-8").write(t)
 
 
+def fix_short_syllables(csv_path, short=0.1, give=0.3):
+    """The aligner sometimes gives a syllable ~0.02 s (porbe -> be); a round ending on it then cuts the
+    word off. Such a syllable takes time from the next one: half their span, at most `give` s."""
+    rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
+    fixed = 0
+    for i, r in enumerate(rows):
+        a, b = float(r["start"]), float(r["end"])
+        if b - a < short and i + 1 < len(rows) and abs(float(rows[i + 1]["start"]) - b) < 0.05:
+            e = float(rows[i + 1]["end"])
+            m = a + min((e - a) / 2, give)
+            r["end"] = f"{m:.3f}"; rows[i + 1]["start"] = f"{m:.3f}"; fixed += 1
+    with open(csv_path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["word", "start", "end"]); w.writeheader(); w.writerows(rows)
+    return fixed
+
+
 def gate_threshold(vocals, csv_path, clip_start, cap=0.03):
     """Expander threshold below the singer's softest syllable (half its RMS), so soft words are not
     pulled down with the reverb; capped at the old fixed 0.03 for loud recordings."""
@@ -284,6 +300,8 @@ def main():
                     help="split a line with more notes and hold dashes than this (default 10)")
     ap.add_argument("--shift", type=float, help="move her voice by this many semitones to the tab's key")
     ap.add_argument("--vocal-db", type=float, default=-6.0, help="voice level under the kalimba, by RMS (default -6)")
+    ap.add_argument("--whole", default="", help="tutorial line numbers taught whole (singer, then the line's notes), e.g. 4,5")
+    ap.add_argument("--pairs", default="", help="tutorial line numbers (1 = first) found two words a round, e.g. 3")
     ap.add_argument("--card-width", type=int, help="make_slide.py --card-width (a narrower notation box)")
     ap.add_argument("--dry", type=float, default=3.0,
                     help="expander ratio that cuts the recording's reverb tails between syllables (1 = off)")
@@ -332,6 +350,9 @@ def main():
     open(syl_txt, "w", encoding="utf-8").write(" ".join(syllables(lines)) + "\n")
     run([PY, os.path.join(HERE, "align_lyrics.py"), vocals, syl_txt, syl_csv, "--offset", clip_start],
         stderr=subprocess.DEVNULL)
+    n_fix = fix_short_syllables(syl_csv)
+    if n_fix:
+        print(f"lengthened {n_fix} too-short syllable(s) from the aligner")
 
     off, n = key_offset(vocals, lines, syl_csv, clip_start)
     print(f"singer vs tab: {off:+.2f} semitones (from {n} held syllables, octaves ignored)")
@@ -356,7 +377,7 @@ def main():
     bpm, scale, year, taal = card_facts(yt)
     tut = os.path.join(out_dir, f"{version}_tutorial_only.mp4")
     run([PY, os.path.join(VIDEO, "tutorial_prototype.py"), lines_file, vocals, syl_csv,
-         "--clip-start", clip_start, "--bpm", bpm, "--vocal-db", str(a.vocal_db), "-o", tut])
+         "--clip-start", clip_start, "--bpm", bpm, "--vocal-db", str(a.vocal_db), "--pairs", a.pairs, "--whole", a.whole, "-o", tut])
 
     slide = os.path.join(out_dir, f"{version}_tutorial_slide.png")
     cmd = [PY, os.path.join(VIDEO, "make_slide.py"), "--tab", tab, "--year", year, "--bpm", bpm, "--scale", scale,

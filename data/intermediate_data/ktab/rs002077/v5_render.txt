@@ -1,0 +1,2 @@
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs002077/v5.ktab data/raw_data/image/paper_texture_brown.png --bpm 120 -o data/intermediate_data/ktab/rs002077/v5.mp4
+python scripts/vocal_melody/make_tutorial.py rs002077 https://www.youtube.com/watch?v=wxJ3KD4BhwY --singer 'Rezwana Choudhury Bannya' --range 0:15.7-0:24.1 --shift 2.1 --version v5 --lines data/intermediate_data/vocal_melody/rs002077/tutorial_hook.ktab --card-width 620

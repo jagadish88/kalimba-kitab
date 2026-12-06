@@ -1,0 +1,3 @@
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000476/v4.ktab data/raw_data/image/paper_texture_brown.png --bpm 168 -o data/intermediate_data/ktab/rs000476/v4.mp4
+python scripts/vocal_melody/make_tutorial.py rs000476 https://www.youtube.com/watch?v=bVMDwsgBrBI --singer 'Bitto Sarkar' --range 0:00.3-0:11.4 --shift -1.85 --version v4 --lines data/intermediate_data/vocal_melody/rs000476/tutorial_dhoriya.ktab --pairs 3 --card-width 620
+python scripts/vocal_melody/make_tutorial.py rs000476 https://www.youtube.com/watch?v=bVMDwsgBrBI --singer 'Bitto Sarkar' --range 0:00.3-0:34.4 --shift -2.08 --version v4 --lines data/intermediate_data/vocal_melody/rs000476/tutorial_dhoriya.ktab --pairs 3 --whole 4,5,6,7,8 --card-width 620

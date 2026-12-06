@@ -1,0 +1,2 @@
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs002064/v4.ktab data/raw_data/image/paper_texture_brown.png --bpm 100 -o data/intermediate_data/ktab/rs002064/v4.mp4  # no tabla
+python scripts/vocal_melody/make_tutorial.py rs002064 https://www.youtube.com/watch?v=sGzzBFO-llM --singer 'Sandipa Kar' --range 0:00.0-0:25.4 --shift -5.93 --version v4 --lines data/intermediate_data/vocal_melody/rs002064/tutorial_stanza1.ktab --whole 3,4 --card-width 620

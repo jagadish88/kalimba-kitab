@@ -38,6 +38,9 @@ ap.add_argument("--clip-start", type=float, default=0.0, help="time of the vocal
 ap.add_argument("--bpm", type=float, default=160)
 ap.add_argument("--paper", default=os.path.join(ROOT, "data/raw_data/image/paper_texture_brown.png"))
 ap.add_argument("--vocal-db", type=float, default=-1.0, help="voice level relative to the kalimba lines, by RMS (dB)")
+ap.add_argument("--pairs", default="", help="comma-separated tutorial line numbers (1 = first) whose notes are found two words a round")
+ap.add_argument("--whole", default="", help="comma-separated tutorial line numbers taught whole: the singer's line, "
+                "then the kalimba plays it with its notes appearing (no word-by-word rounds)")
 ap.add_argument("-o", "--out", default="tutorial.mp4")
 args = ap.parse_args()
 
@@ -129,9 +132,14 @@ def sing(t, li, last_syl, cap, **extra):
 def word_notes(wd):
     return [(n.degree, n.octave, n.beats) for s in wd.syllables for n in s.notes]
 
-def rounds(ln):
+PAIRS = {int(x) for x in args.pairs.split(",") if x.strip()}
+WHOLE = {int(x) for x in args.whole.split(",") if x.strip()}
+
+def rounds(ln, li=None):
     """Words found together in one round: neighbours with the same notes (chalo chalo),
-    and a two-note word next to a one-note word (deke lawo)."""
+    and a two-note word next to a one-note word (deke lawo); on a --pairs line, two words a round."""
+    if li is not None and li + 1 in PAIRS:
+        return [list(range(i, min(i + 2, len(ln.words)))) for i in range(0, len(ln.words), 2)]
     groups = []
     for wi, wd in enumerate(ln.words):
         if groups:
@@ -151,9 +159,22 @@ for li, ln in enumerate(LINES):
     t += 1.0
     t = sing(t, li, len(SYLS[li]) - 1, "Listen")
     show(t, t + 1.0, li, caption="Listen"); t += 1.0
+    if li + 1 in WHOLE:                  # a whole line at once: the kalimba plays it, its notes appearing as they sound
+        tl = LINE_TL[li]
+        show(t, t + 1.0, li, caption="The notes"); t += 1.0
+        put(LINE_AUDIO[li], t)
+        for w in tl.words:
+            for si, sy in enumerate(ln.words[w.word].syllables):
+                for ei, ev in enumerate(sy.events):
+                    if isinstance(ev, ktab.Note):
+                        seen.append((li, w.word, si, ei, t + w.start))
+            show(t + w.start, t + w.end, li, caption="The notes", bold_word=w.word)
+        show(t + tl.end, t + tl.end + 2.0, li, caption="The notes")
+        t += tl.end + 2.0
+        continue
     CAP = "Find the notes"
     show(t, t + 1.0, li, caption=CAP); t += 1.0
-    for grp in rounds(ln):
+    for grp in rounds(ln, li):
         g0 = grp[0]
         last = max(k for k, (w, _, _) in enumerate(SYLS[li]) if w == grp[-1])
         t = sing(t, li, last, CAP, ask=g0)
