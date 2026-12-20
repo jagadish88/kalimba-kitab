@@ -34,3 +34,6 @@ data/raw_data/swaralipi_text/
 
 # YouTube API credentials and token (scripts/youtube/youtube_api.py)
 /.secrets/
+# songbook (for sale): only the encrypted copies go in git
+book/*
+!book/encrypted/
