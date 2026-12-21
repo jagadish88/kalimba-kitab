@@ -1,0 +1,5 @@
+# v5 = v4 moved from Sa=F (4) to Sa=C (1'), 4' retuned F5 -> F#5 (tivra Ma), so Sandipa Kar's voice (Sa=B) needs only +1.07
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs002064/v5.ktab data/raw_data/image/paper_texture_brown.png --bpm 100 --retune "F:F#" -o data/intermediate_data/ktab/rs002064/v5.mp4  # no tabla
+python -m ktab tex data/intermediate_data/ktab/rs002064/v5.ktab
+python scripts/vocal_melody/make_tutorial.py rs002064 https://www.youtube.com/watch?v=sGzzBFO-llM --singer 'Sandipa Kar' --range 0:00.0-0:25.4 --shift 1.07 --version v5 --lines data/intermediate_data/vocal_melody/rs002064/tutorial_stanza1_v5.ktab --whole 3,4 --card-width 620  # her own channel; NOT Saregama src002073
+python scripts/ktab_to_video/make_thumbnail.py "Tomar Holo | Shuru" -o data/intermediate_data/vocal_melody/rs002064/v5_tutorial_thumbnail.png

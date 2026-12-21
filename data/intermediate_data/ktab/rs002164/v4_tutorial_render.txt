@@ -1,0 +1,3 @@
+# Tutorial on the uploaded v4 tab (Sa=C, no retune, no tabla). Vocal: Debolinaa Nandy own channel (LtrkKztwR0Q, src002220, music Arnab Chowdhury), Sa=C, no shift (key -0.12).
+python scripts/vocal_melody/make_tutorial.py rs002164 https://www.youtube.com/watch?v=LtrkKztwR0Q --singer 'Debolinaa Nandy' --range 0:29.0-0:45.3 --version v4 --lines data/intermediate_data/vocal_melody/rs002164/tutorial_sthayi_v4.ktab
+python scripts/ktab_to_video/make_thumbnail.py "Tumi Robe | Nirobe" -o data/intermediate_data/vocal_melody/rs002164/v4_tutorial_thumbnail.png

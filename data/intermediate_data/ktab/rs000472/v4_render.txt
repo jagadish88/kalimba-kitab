@@ -1,0 +1,4 @@
+# v4 = v3 (swaralipi, Sa=G, G Mixolydian, no retuning) cut to the refrain + first antara (which returns to the refrain); 135 bpm (v3's 120 felt flat; 137 = small-creator singers' tempo). No tabla (love song). No vocal tutorial (user, 2026-12-20).
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000472/v4.ktab data/raw_data/image/paper_texture_brown.png --bpm 135 -o data/intermediate_data/ktab/rs000472/v4.mp4
+python scripts/ktab_to_video/make_slide.py --tab data/intermediate_data/ktab/rs000472/v4.ktab --year 1924 --bpm 135 --scale 'G Mixolydian' -o data/intermediate_data/ktab/rs000472/v4_slide.png
+python scripts/ktab_to_video/add_intro.py data/intermediate_data/ktab/rs000472/v4_slide.png data/raw_data/image/paper_texture_brown.png data/intermediate_data/ktab/rs000472/v4.mp4 -o data/intermediate_data/ktab/rs000472/v4_with_intro.mp4

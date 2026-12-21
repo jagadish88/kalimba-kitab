@@ -1,0 +1,7 @@
+# v4 = v3 moved from Sa=F (4) to Sa=Ab (6, retuned), 4 tines down a semitone (A4, E5, A5, B5) -> A-flat Lydian, in Rezwana's key (Sa=G#),
+# so her voice is NOT pitch-shifted (user: no voice raising/lowering; change the tab instead). 2 shuddha Ma (Db) played on 2' (D).
+# 2026-12-08: re-rendered after taal.py change: the tabla closes on the sam NEAREST the last note (here "saa"), not the next one
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs001277/v4.ktab data/raw_data/image/paper_texture_brown.png --bpm 100 --taal kaharwa --sam 0 --retune "A:Ab,E:Eb,B:Bb" -o data/intermediate_data/ktab/rs001277/v4_kaharwa.mp4
+python -m ktab tex data/intermediate_data/ktab/rs001277/v4.ktab
+python scripts/vocal_melody/make_tutorial.py rs001277 https://www.youtube.com/watch?v=tqfi_qG0Su4 --singer 'Rezwana Choudhury Bannya' --range 0:22.3-0:33.4 --version v4 --lines data/intermediate_data/vocal_melody/rs001277/tutorial_sthayi_v4.ktab
+python scripts/ktab_to_video/make_thumbnail.py "Ki Pai Ni | Tari Hisab" -o data/intermediate_data/vocal_melody/rs001277/v4_tutorial_thumbnail.png

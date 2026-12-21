@@ -1,0 +1,5 @@
+# Tutorial vocal: Ganer Diary (@GanerDiary2), the channel owner's own cover Short (DYkSm7T92p8, src002223); singer not named.
+# Sa = C (+0.2), same as the tab: no shift. Range = the refrain at the Short's end. No tabla.
+# (Shadhok music world Short nY363e52YiA, src002222, sings in B: would need 9 retunes; not used.)
+python scripts/vocal_melody/make_tutorial.py rs000451 https://www.youtube.com/shorts/DYkSm7T92p8 --singer 'Ganer Diary' --range 0:51.7-1:01.4 --version v4 --lines data/intermediate_data/vocal_melody/rs000451/tutorial_lines.ktab --pairs 1 --whole 2,3
+python scripts/ktab_to_video/make_thumbnail.py "Boro Asha Kore" -o data/intermediate_data/vocal_melody/rs000451/v4_tutorial_thumbnail.png

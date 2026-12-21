@@ -23,7 +23,7 @@ its rows must start with the tab's syllables, in order).
     python scripts/ktab_to_video/tutorial_prototype.py stanza.ktab vocals.wav syllables.csv \
         --clip-start 33 --bpm 160 -o tutorial.mp4
 """
-import argparse, csv, os, subprocess, sys, tempfile, wave
+import argparse, csv, re, os, subprocess, sys, tempfile, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -41,6 +41,7 @@ ap.add_argument("--vocal-db", type=float, default=-1.0, help="voice level relati
 ap.add_argument("--pairs", default="", help="comma-separated tutorial line numbers (1 = first) whose notes are found two words a round")
 ap.add_argument("--whole", default="", help="comma-separated tutorial line numbers taught whole: the singer's line, "
                 "then the kalimba plays it with its notes appearing (no word-by-word rounds)")
+ap.add_argument("--retune", default="", help='kalimba_video.py --retune, e.g. "F:F#" (default: from the tab\'s @retune header)')
 ap.add_argument("-o", "--out", default="tutorial.mp4")
 args = ap.parse_args()
 
@@ -48,6 +49,9 @@ SR, FPS, W, H = 44100, 30, 1920, 1080
 FADE = 0.3                                          # page cross-fade between lines
 
 # each tab line on its own, so it can be rendered and timed alone
+RETUNE = args.retune or ",".join(pair.strip() for pair in   # octave kept: E5:Eb5 must not flatten E4
+                               (re.findall(r"^@retune:\s*(.*)$", open(args.tab, encoding="utf-8").read(), re.M) or [""])[0].split(",")
+                               if pair.strip())
 LINE_TEXT = [l for l in open(args.tab, encoding="utf-8").read().splitlines()
              if l.strip() and not l.lstrip().startswith("@")]
 LINES = [ktab.parse(t + "\n") if hasattr(ktab, "parse") else None for t in LINE_TEXT]
@@ -76,24 +80,23 @@ def read_wav(path):
 def kalimba(ktab_text, name):
     """kalimba_video.py's sound for a bit of tab (its first note at KAL_INTRO s)."""
     k = os.path.join(tmp, name + ".ktab"); open(k, "w").write(ktab_text)
-    mp4 = os.path.join(tmp, name + ".mp4")
+    mp4 = os.path.join(tmp, name + ".wav")   # sound only: no video frames drawn
     subprocess.run([sys.executable, os.path.join(HERE, "kalimba_video.py"), k, args.paper, "-o", mp4,
-                    "--bpm", str(args.bpm)], check=True, capture_output=True)
+                    "--bpm", str(args.bpm)] + (["--retune", RETUNE] if RETUNE else []), check=True, capture_output=True)
     return read_wav(mp4)
 
 KAL_INTRO = 1.5
-LINE_AUDIO = [kalimba(t + "\n", f"line{i}")[int(KAL_INTRO * SR):] for i, t in enumerate(LINE_TEXT)]
+NOTE_KEYS = list(dict.fromkeys((n.degree, n.octave) for ln in LINES for wd in ln.words
+                               for s in wd.syllables for n in s.notes))
+def mark(o): return "'" * o if o > 0 else "," * -o
+JOBS = [(t + "\n", f"line{i}") for i, t in enumerate(LINE_TEXT)] + \
+       [(f"(a: {d}{mark(o)}---)\n", f"n{d}_{o}") for d, o in NOTE_KEYS]
+from concurrent.futures import ThreadPoolExecutor   # each call is a separate process: run them side by side
+with ThreadPoolExecutor(os.cpu_count() or 4) as pool:
+    SOUNDS = list(pool.map(lambda j: kalimba(*j), JOBS))
+LINE_AUDIO = [a[int(KAL_INTRO * SR):] for a in SOUNDS[:len(LINE_TEXT)]]
 LINE_TL = [ktab.timeline(ktab.parse(t + "\n"), args.bpm, start=0.0) for t in LINE_TEXT]
-PLUCK = {}
-for ln in LINES:
-    for wd in ln.words:
-        for s in wd.syllables:
-            for n in s.notes:
-                key = (n.degree, n.octave)
-                if key not in PLUCK:
-                    mark = "'" * n.octave if n.octave > 0 else "," * -n.octave
-                    PLUCK[key] = kalimba(f"(a: {n.degree}{mark}---)\n", f"n{n.degree}_{n.octave}") \
-                        [int(KAL_INTRO * SR):int((KAL_INTRO + 3.0) * SR)]
+PLUCK = {k: a[int(KAL_INTRO * SR):int((KAL_INTRO + 3.0) * SR)] for k, a in zip(NOTE_KEYS, SOUNDS[len(LINE_TEXT):])}
 
 def fades(a, fin=0.02, fout=0.08):
     a = a.copy(); i, o = int(fin * SR), int(fout * SR)
@@ -340,12 +343,17 @@ def state_at(now):
 
 ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                        "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
-                       "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+                       "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage", "-crf", "16", "-pix_fmt", "yuv420p",
                        "-c:a", "aac", "-b:a", "256k", "-shortest", args.out], stdin=subprocess.PIPE)
-prev = None
+SETTLED = 1.31   # s after which a new note's ink stops changing (render(): fade-in 0.12 s, colour shift 0.5-1.3 s)
+prev, last_key, last_bytes = None, None, None
 for fi in range(int(TOTAL * FPS)):
     now = fi / FPS
     st = state_at(now)
+    if st is not None:   # a still page: reuse the last frame instead of drawing it again
+        key = (id(st), tuple(round(now - t0, 4) for *_, t0 in st.get("seen", ()) if now - t0 < SETTLED))
+        if key == last_key and not key[1]:
+            ff.stdin.write(last_bytes); continue
     if st is None:                                   # the cross-fade gap between two lines
         a = 0.0
         for t0, t1, s in events:
@@ -354,7 +362,9 @@ for fi in range(int(TOTAL * FPS)):
         img = Image.blend(render(now, prev), render(now, dict(nxt, caption=None)), a * a * (3 - 2 * a))
     else:
         img = render(now, st); prev = st
-    ff.stdin.write(img.tobytes())
+    last_bytes = img.tobytes()
+    last_key = key if st is not None else None
+    ff.stdin.write(last_bytes)
 ff.stdin.close()
 if ff.wait():
     sys.exit("ffmpeg failed")

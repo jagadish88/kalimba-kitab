@@ -1,0 +1,6 @@
+# v3 = v2 (checked vs the Geetabitan swaralipi) cut after the antara ("bhorechhe aamaar saaji"), repeats dropped; Sa=F, no retuning,
+# F Lydian; Rezwana Choudhury Bannya (her own official channel, tqfi_qG0Su4) sings Sa=G# -> --shift -3 (formant preserved)
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs001277/v3.ktab data/raw_data/image/paper_texture_brown.png --bpm 100 --taal kaharwa --sam 0 -o data/intermediate_data/ktab/rs001277/v3_kaharwa.mp4
+python -m ktab tex data/intermediate_data/ktab/rs001277/v3.ktab
+python scripts/vocal_melody/make_tutorial.py rs001277 https://www.youtube.com/watch?v=tqfi_qG0Su4 --singer 'Rezwana Choudhury Bannya' --range 0:22.3-0:33.4 --shift -3 --version v3 --lines data/intermediate_data/vocal_melody/rs001277/tutorial_sthayi_v3.ktab
+python scripts/ktab_to_video/make_thumbnail.py "Ki Pai Ni | Tari Hisab" -o data/intermediate_data/vocal_melody/rs001277/v3_tutorial_thumbnail.png

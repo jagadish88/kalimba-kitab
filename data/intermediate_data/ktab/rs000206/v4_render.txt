@@ -1,0 +1,8 @@
+# v4 = v3 moved up four scale steps: Sa = A (6), A Dorian; 4' retuned F5 -> F#5 = shuddha Dha. Shuddha Ni (G#) still plays as G (5).
+# In Richa Chandra's key (Sa = A, her own channel, cMJVeq4np2Y, src002227): NO voice shift. No tabla (romantic).
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000206/v4.ktab data/raw_data/image/paper_texture_brown.png --bpm 136 --retune "F5:F#5" -o data/intermediate_data/ktab/rs000206/v4.mp4
+python -m ktab tex data/intermediate_data/ktab/rs000206/v4.ktab
+python scripts/ktab_to_video/make_slide.py --tab data/intermediate_data/ktab/rs000206/v4.ktab --year 1888 --bpm 136 --scale 'A Dorian' --paper data/raw_data/image/paper_texture_brown.png -o data/intermediate_data/ktab/rs000206/v4_slide.png
+python scripts/ktab_to_video/add_intro.py data/intermediate_data/ktab/rs000206/v4_slide.png data/raw_data/image/paper_texture_brown.png data/intermediate_data/ktab/rs000206/v4.mp4 -o data/intermediate_data/ktab/rs000206/v4_with_intro.mp4
+python scripts/vocal_melody/make_tutorial.py rs000206 https://www.youtube.com/watch?v=cMJVeq4np2Y --singer 'Richa Chandra' --range 1:38.5-1:56.6 --version v4 --lines data/intermediate_data/vocal_melody/rs000206/tutorial_sthayi_v4.ktab
+python scripts/ktab_to_video/make_thumbnail.py "Amaro Porano | Jaha Chay" -o data/intermediate_data/vocal_melody/rs000206/v4_tutorial_thumbnail.png

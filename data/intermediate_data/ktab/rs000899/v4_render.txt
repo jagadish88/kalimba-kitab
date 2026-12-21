@@ -1,0 +1,7 @@
+# v4 = v3 cut after part 1 (user: ~1:55 total), last "lo" held on Sa 5' instead of Sa-Ni (Ni leads back to the refrain)
+# v3 = v2 moved from Sa=C (1) to Sa=G (5), 4' retuned F5 -> F#5 (Ni), repeats dropped (user: no repeats), no tabla (romantic),
+# so Debadrito Chattopadhyay's voice (Sa=G#, his own channel, 17RnoWsS1ig) needs only -1 semitone
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000899/v4.ktab data/raw_data/image/paper_texture_brown.png --bpm 100 --retune "F:F#" -o data/intermediate_data/ktab/rs000899/v4.mp4
+python -m ktab tex data/intermediate_data/ktab/rs000899/v4.ktab
+python scripts/vocal_melody/make_tutorial.py rs000899 https://www.youtube.com/watch?v=17RnoWsS1ig --singer 'Debadrito Chattopadhyay' --range 0:31.6-0:41.3 --shift -1 --version v4 --lines data/intermediate_data/vocal_melody/rs000899/tutorial_sthayi_v4.ktab
+python scripts/ktab_to_video/make_thumbnail.py "Gahano | Kusumokunjo Majhe" -o data/intermediate_data/vocal_melody/rs000899/v4_tutorial_thumbnail.png

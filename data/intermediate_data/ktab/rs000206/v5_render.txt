@@ -1,0 +1,6 @@
+# v5 = v4 (A Dorian, Richa Chandra's key) with the refrain line returning after "kichhu naai go" and after "chaai go";
+# last two verses (Aami tomaro birohe, Dirgho dibaso) cut to keep the video under 3:00 (user, 2026-12-21). Slide = v4's.
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000206/v5.ktab data/raw_data/image/paper_texture_brown.png --bpm 136 --retune "F5:F#5" -o data/intermediate_data/ktab/rs000206/v5.mp4
+python -m ktab tex data/intermediate_data/ktab/rs000206/v5.ktab
+python scripts/ktab_to_video/add_intro.py data/intermediate_data/ktab/rs000206/v5_slide.png data/raw_data/image/paper_texture_brown.png data/intermediate_data/ktab/rs000206/v5.mp4 -o data/intermediate_data/ktab/rs000206/v5_with_intro.mp4
+python scripts/vocal_melody/make_tutorial.py rs000206 https://www.youtube.com/watch?v=cMJVeq4np2Y --singer 'Richa Chandra' --range 1:38.5-1:56.6 --version v5 --lines data/intermediate_data/vocal_melody/rs000206/tutorial_sthayi_v4.ktab --whole 3

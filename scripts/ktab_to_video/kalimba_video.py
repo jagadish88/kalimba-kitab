@@ -44,7 +44,7 @@ import ktab
 ap = argparse.ArgumentParser(description="Render a book-style kalimba tab video.")
 ap.add_argument("tab", help="tab .txt file")
 ap.add_argument("paper", help="background texture image")
-ap.add_argument("-o", "--out", default="kalimba.mp4", help="output .mp4 (default kalimba.mp4)")
+ap.add_argument("-o", "--out", default="kalimba.mp4", help="output .mp4 (default kalimba.mp4); a .wav name writes the sound only")
 ap.add_argument("--bpm", type=float, default=88, help="tempo in beats per minute (default 88)")
 ap.add_argument("--loudness", type=float, default=-14,
                 help="target loudness in LUFS (default -14, the YouTube/Instagram standard)")
@@ -389,6 +389,10 @@ subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw_wav, "-af",
                          f":offset={m['target_offset']}:linear=true"),
                 "-ar", str(SR), wav_path], check=True)
 os.remove(raw_wav)
+if args.out.lower().endswith(".wav"):   # sound only (e.g. the tutorial's note clips): skip drawing the video
+    import shutil
+    shutil.move(wav_path, args.out)
+    sys.exit(0)
 
 # ---------------- book-style drawing ----------------
 NUM_INK = (34, 34, 36)

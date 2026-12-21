@@ -1,0 +1,8 @@
+# v3 = v2 (SNLTR swaralipi, refrain checked vs the Geetabitan image) moved from Sa=G (5) to Sa=C (1'), first half only
+# (refrain, antara Tomar ashoke / Tomar jhaauyer, refrain), repeats dropped; 7 (B4) natural = leading Ni, 7' retuned B5 -> Bb5 = komal Ni.
+# In Autandrila's key (Sa=C, her own channel, cYoWaNuy_NA): NO voice shift. Her refrain at 0:32.6 (she sings it twice; first pass only).
+# No tabla: romantic song (user, 2026-12-08).
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs001703/v3.ktab data/raw_data/image/paper_texture_brown.png --bpm 100 --retune "B5:Bb5" -o data/intermediate_data/ktab/rs001703/v3.mp4
+python -m ktab tex data/intermediate_data/ktab/rs001703/v3.ktab
+python scripts/vocal_melody/make_tutorial.py rs001703 https://www.youtube.com/watch?v=cYoWaNuy_NA --singer 'Autandrila' --range 0:32.5-0:37.4 --version v3 --lines data/intermediate_data/vocal_melody/rs001703/tutorial_refrain_v3.ktab
+python scripts/ktab_to_video/make_thumbnail.py "Fagun Haway | Haway" -o data/intermediate_data/vocal_melody/rs001703/v3_tutorial_thumbnail.png

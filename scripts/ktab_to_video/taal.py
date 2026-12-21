@@ -101,13 +101,16 @@ def bol_sound(bol, sr):
 
 
 def theka(name, sr, sam, matra, start, end):
-    """the theka from `start` to the first sam at or after `end` (seconds, the last note's start),
-    sam at time `sam`, one matra = `matra` seconds"""
+    """the theka from `start` to the sam nearest `end` (seconds, the last note's start; halfway rounds down),
+    sam at time `sam`, one matra = `matra` seconds. Closing on the next sam instead left the tabla playing on
+    for seconds after the tune (Ki Pai Ni: last note 1 beat after the sam)."""
     bols, acc = cycle(name)
     n = len(bols)
     first = int(np.ceil((start - sam) / matra - 1e-6))      # matra index (0 = that sam) of the first stroke
     last = int(np.ceil((end - sam) / matra - 1e-6))          # first matra at or after the last note
-    final = last + (-last) % n                                # the sam there or next: one Dha to close
+    final = (2 * last + n - 1) // (2 * n) * n                 # the nearest sam: one Dha to close
+    if final <= first:
+        final = last + (-last) % n
     out = np.zeros(int((sam + final * matra + 2.0) * sr))
     events = [(k, bols[k % n], acc[k % n]) for k in range(first, final)] + [(final, 'Dha', ACCENT['sam'])]
     for k, bol, a in events:

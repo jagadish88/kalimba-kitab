@@ -1,0 +1,168 @@
+KALIMBA KITAB: FROM TAGORE'S NOTATION TO KALIMBA TABS
+Workflow outline for a presentation
+=====================================================================
+
+1. THE PROBLEM
+---------------------------------------------------------------------
+- The kalimba (thumb piano) is cheap, small and easy to start: each tine is
+  one note, numbered 1-7 (with dots for octaves). Players read "number tabs",
+  not staff notation.
+- Players want to play songs they know, but the tabs online are few, are
+  mostly Western pop and film songs, and are often wrong: the notes are
+  picked out by ear, the rhythm is missing, and there is no source.
+- Bengali songs in particular have almost no reliable kalimba tabs.
+
+2. THE SOLUTION
+---------------------------------------------------------------------
+- Rabindra Sangeet: about 2,200 songs by Rabindranath Tagore, public domain.
+- Tagore's melodies were written down in swaralipi (Akarmatrik notation),
+  so there is an authoritative score for each song, matra by matra.
+- Goal: a free, open library of accurate kalimba tabs (.ktab), each with a
+  PDF and a "find the notes by ear" tutorial.
+
+3. THE CHALLENGE
+---------------------------------------------------------------------
+- Swaralipi is printed Bengali notation in scanned images: it has to be
+  read (OCR / layout analysis) before a computer can use it.
+- No single source can be trusted on its own:
+    * OCR'd swaralipi text (SNLTR) can scramble rhythm or drop rows.
+    * MIDI files exist for some songs, but are arrangements, not the score.
+    * Piano tutorial videos (falling-note "piano rolls", e.g. Arup Paul)
+      are video only: the notes must be detected from pixels.
+    * Sung recordings differ by singer (key, ornaments, verse order).
+- A kalimba has only 17 fixed tines (C4-E6, white notes): songs must be
+  moved to a key that fits, sharps/flats need retuning, and fast grace
+  notes must be simplified.
+
+4. THE FLOW
+---------------------------------------------------------------------
+
+WORKFLOW
+--------
+
+  +-------------------+  +-------------+  +------------+  +------------------+  +------------+
+  | Swaralipi images  |  | Swaralipi   |  | MIDI files |  | Piano-roll /     |  | Sung       |
+  | (Geetabitan scans)|  | text (SNLTR)|  |            |  | lesson videos    |  | recordings |
+  +---------+---------+  +------+------+  +-----+------+  +--------+---------+  +-----+------+
+            |                   |               |                  |                  |
+            v                   v               v                  v                  v
+  +-------------------+  +-------------+  +------------+  +------------------+  +------------+
+  | Layout analysis / |  | Parse swara |  | Read notes |  | Detect notes:    |  | Separate   |
+  | OCR: rows, matras,|  | text        |  |            |  | falling bars in  |  | voice,     |
+  | holds, repeats    |  |             |  |            |  | frames; pitch in |  | track pitch|
+  |                   |  |             |  |            |  | audio            |  |            |
+  +---------+---------+  +------+------+  +-----+------+  +--------+---------+  +-----+------+
+            |                   |               |                  |                  |
+            +---------+---------+               +--------+---------+                  |
+                      |                                  |                            |
+                      v                                  v                            |
+            +-------------------+              +-------------------+                  |
+            | DRAFT (ABC)       |              | Independent       |                  |
+            | notes + rhythm +  |              | evidence (notes)  |                  |
+            | syllables         |              |                   |                  |
+            +---------+---------+              +---------+---------+                  |
+                      |                                  |                            |
+                      +----------------+-----------------+                            |
+                                       v                                              |
+                          +--------------------------+                                |
+                          | CROSS-CHECK              |                                |
+                          | compare note by note,    |                                |
+                          | triage: error / variant  |                                |
+                          +------------+-------------+                                |
+                                       v                                              |
+                          +--------------------------+                                |
+                          | HUMAN REVIEW against the |                                |
+                          | swaralipi, matra by matra|                                |
+                          | (swaralipi wins)         |                                |
+                          +------------+-------------+                                |
+                                       v                                              |
+                          +--------------------------+                                |
+                          | KALIMBA TAB (.ktab)      |                                |
+                          | key, retunes, simplify,  |<----- singer's key ------------+
+                          | lines at lyric phrases   |                                |
+                          +------------+-------------+                                |
+                                       |                                              |
+                    +------------------+------------------+                           |
+                    v                                     v                           |
+          +-------------------+                +----------------------+               |
+          | PDF tab           |                | Find-by-ear tutorial |<-- singer's --+
+          |                   |                | (singer's line, then |    line
+          |                   |                |  the kalimba finds   |
+          |                   |                |  the notes)          |
+          +---------+---------+                +----------+-----------+
+                    |                                     |
+                    +------------------+------------------+
+                                       v
+                          +--------------------------+
+                          | PUBLISH: YouTube +       |
+                          | open dataset (.ktab, PDF)|
+                          +--------------------------+
+
+Steps in detail:
+
+4.1 Collect sources (sources/sources.csv: every file has an id and URL)
+    - Geetabitan swaralipi: scanned images/PDFs (~230 songs)
+    - SNLTR swaralipi text (machine-readable, ~110 songs)
+    - MIDI files (~165 songs)
+    - Piano-roll and piano-lesson videos (YouTube)
+    - Kalimba covers (YouTube)
+    - Sung recordings (only the singer's own channel; no label uploads)
+
+4.2 Read the swaralipi
+    - Layout analysis of the scanned page: find swara rows and lyric rows,
+      split rows into matras at the bar lines, detect holds (-), repeat
+      braces { } and pickups.
+    - Map Bengali swaras (Sa Re Ga Ma Pa Dha Ni, komal/tivra, octave marks)
+      to pitches; one matra = one beat.
+    - Output: an ABC draft (notes + rhythm + syllables).
+
+4.3 Get notes from the other sources
+    - MIDI -> ABC draft directly.
+    - Piano-roll video -> detect the falling bars frame by frame (which key,
+      when it starts, how long) -> notes.
+    - Piano lessons / kalimba covers -> pitch detection on the audio.
+    - Sung recordings -> separate the voice from the music (Demucs),
+      track the pitch (pYIN), align syllables to the lyrics.
+
+4.4 Cross-check (the review step)
+    - Compare the draft with every independent source, note by note and
+      syllable by syllable.
+    - Triage each disagreement:
+        * likely error   - two independent sources agree on another note
+        * likely variant - another source plays the tab's note
+    - A human checks the review list against the swaralipi image, matra by
+      matra. The swaralipi wins; the others are evidence.
+    - A round-trip check (ABC -> ktab -> back) guards every tool change.
+
+4.5 Make it playable on a kalimba
+    - Choose the key: fit the 17-tine range, fewest retuned tines
+      (e.g. "tune 7 and 7' down to B-flat").
+    - Simplify: at most 1 note on a short syllable, 2 on a long one;
+      no sixteenths; drop grace notes; keep the syllable timing.
+    - Lay out lines at lyric phrases so the notes stay large and readable.
+    - Output: the .ktab file (a small text format: notes, beats, syllables).
+
+4.6 Produce
+    - PDF tab (typeset from the .ktab).
+    - Intro slide: title, year, tempo, scale, the seven notes and retunes.
+    - Find-by-ear tutorial: a singer's line plays, then the kalimba finds
+      the notes word by word. The tab is moved to the singer's key, so the
+      voice is never pitch-shifted.
+    - YouTube title, description, chapters and thumbnail.
+
+4.7 Publish and track
+    - Upload to YouTube; the finished tab goes into the dataset
+      (data/dataset: .ktab + PDF + catalog row).
+
+5. WHERE IT STANDS
+---------------------------------------------------------------------
+- ~120 songs drafted; 26 finished and uploaded.
+- Each finished song: checked against the swaralipi, a vocal tutorial,
+  and an open tab file.
+
+6. LESSONS
+---------------------------------------------------------------------
+- Notation is the ground truth; recordings vary.
+- Cross-checking independent sources catches OCR and transcription errors.
+- Small musical decisions matter: key, retunes, simplification, tempo, and
+  whether a tabla suits the mood.

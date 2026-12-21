@@ -246,9 +246,9 @@ def main():
                     help='e.g. "G Major"; a | adds a smaller second line: "Kafi | Sa = G#"')
     ap.add_argument('--scale-notes', action='store_true',
                     help="NOTES shows only the seven scale degrees, in the octave the tab plays most "
-                         "(e.g. 1' to 7'), not every tine the tab plays; on by default for C Major")
+                         "(e.g. 1' to 7'), not every tine the tab plays; the default (--all-tines turns it off)")
     ap.add_argument('--all-tines', action='store_true',
-                    help='NOTES shows every tine the tab plays, even for C Major')
+                    help='NOTES shows every tine the tab plays (the old wide box)')
     ap.add_argument('--taal', help='taal of the tabla accompaniment (kalimba_video.py --taal), e.g. dadra')
     ap.add_argument('--credit', action='append', default=[],
                     help='a small line below the year, e.g. "Vocals: <singer>" (repeat for more lines; '
@@ -273,8 +273,8 @@ def main():
     if not a.title:
         raise SystemExit('give a title (or a tab with @title)')
 
-    if a.scale.split('|')[0].strip().lower() == 'c major' and not a.all_tines:
-        a.scale_notes = True                           # C Major: the seven degrees are the whole story
+    if not a.all_tines:
+        a.scale_notes = True                           # default: the seven notes, one octave (user, 2026-12-09)
     if a.scale_notes:                                  # just the seven degrees, one octave
         octave = 0
         if a.tab:                                      # the octave the tab plays most
@@ -300,12 +300,16 @@ def main():
             lab = f'<i>{letter}</i>'
         cells.append(f'<div>{note_svg(S, str(d), octave=max(o, 0), top=top, uls=0, min_r=3.6)}{lab}</div>')
 
+    def pitch(n):                     # 'Bb5' -> semitones (the old test read only '#', so Bb was 'up')
+        return ({'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}[n[0]] + n[1:-1].count('#')
+                - n[1:-1].count('b') + 12 * int(n[-1]))
+
     tune = ''
     if retune:
         bits = []
         for old, new in retune.items():
             bits.append(f'Tune <b>{note_html(old[:-1], old[-1])}</b> up to <b>{note_html(new[:-1], new[-1])}</b>'
-                        if (LETTERS.index(new[0]) * 2 + (new[1:2] == '#')) >= LETTERS.index(old[0]) * 2
+                        if pitch(new) >= pitch(old)
                         else f'Tune <b>{note_html(old[:-1], old[-1])}</b> down to <b>{note_html(new[:-1], new[-1])}</b>')
         # the other tines with the same letter stay as they are (a 17-tine kalimba, C4..E6)
         keep = sorted({f'{old[0]}{o}' for old in retune for o in (4, 5, 6)
@@ -333,7 +337,7 @@ def main():
         taal_html = (f'<div><div class="lab">TAAL</div><div class="val">{html.escape(a.taal.title())}</div>'
                      f'<div class="sub">{sum(len(x) for x in v)} matras &middot; {parts}</div></div>')
     col_w = 126 if len(legend) >= 6 else 136 if len(legend) == 5 else 150
-    card_w = max(760, 116 + len(tines) * 58, 116 + len(legend) * col_w)
+    card_w = max(600 if a.scale_notes else 760, 116 + len(tines) * 58, 116 + len(legend) * col_w)   # seven notes: a thinner box
     if a.card_width:                  # a narrower card: the legend columns shrink to fit
         card_w = max(a.card_width, 116 + len(tines) * 48)
         col_w = min(col_w, (card_w - 116) // len(legend))

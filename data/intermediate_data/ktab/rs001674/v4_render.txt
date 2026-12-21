@@ -1,0 +1,6 @@
+# v4 = v2 (Geetabitan swaralipi) moved +3 tines from Sa=F (4) to Sa=Bb (7), repeat dropped, whole song; v4 = v3 + the sthayi returning after the antara and at the end (as sung; the closing return is the first line only, ending on Sa); no tabla (devotional, user rule).
+# Retune 7 (B4) and 7' (B5) to Bb. In Nandita's key (own channel, w8WrToJ56ko, src002219, music Amit Banerjee): no voice shift (key -0.22).
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs001674/v4.ktab data/raw_data/image/paper_texture_brown.png --bpm 100 --retune "B4:Bb4,B5:Bb5" -o data/intermediate_data/ktab/rs001674/v4.mp4
+python -m ktab tex data/intermediate_data/ktab/rs001674/v4.ktab
+python scripts/vocal_melody/make_tutorial.py rs001674 https://www.youtube.com/watch?v=w8WrToJ56ko --singer 'Nandita' --range 0:29.8-0:41.9 --version v4 --lines data/intermediate_data/vocal_melody/rs001674/tutorial_sthayi_v4.ktab --whole 3,4
+python scripts/ktab_to_video/make_thumbnail.py "Otho Otho Re | Biphale" -o data/intermediate_data/vocal_melody/rs001674/v4_tutorial_thumbnail.png

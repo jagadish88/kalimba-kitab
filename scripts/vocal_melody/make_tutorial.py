@@ -163,6 +163,25 @@ def song_files(song, version):
         os.path.join(d, version + "_youtube.txt")
 
 
+def suspicious_alignment(syl_csv, longest=4.0, gap=3.0):
+    """Warn when the aligner stretches a syllable or leaves a long gap: usually the singer repeats
+    a line inside --range, so every tutorial round would replay it; cut the repeat out of the range."""
+    rows = list(csv.DictReader(open(syl_csv, encoding="utf-8")))
+    for i, r in enumerate(rows):
+        a, b = float(r["start"]), float(r["end"])
+        nxt = float(rows[i + 1]["start"]) if i + 1 < len(rows) else b
+        if b - a > longest or nxt - b > gap:
+            print(f"WARNING: '{r['word']}' at {a:.1f}-{b:.1f} s (next at {nxt:.1f} s): a repeated line in --range? "
+                  f"Check the range before using this tutorial.")
+
+
+def retune_args(tab):
+    """kalimba_video.py --retune from the tab's @retune header, octaves kept (E5:Eb5 must not flatten E4), so the tutorial sounds like the tab."""
+    m = re.search(r"^@retune:\s*(.*)$", open(tab, encoding="utf-8").read(), re.M)
+    pairs = [p.strip() for p in m.group(1).split(",") if p.strip()] if m else []
+    return ["--retune", ",".join(pairs)] if pairs else []
+
+
 def width(word_text):
     """Columns a word takes in the video: its notes and hold dashes."""
     syl = ktab.parse(word_text + "\n").lines[0].words
@@ -213,14 +232,13 @@ def mmss(t):
 
 
 def youtube_text(yt, out, singer, url, shift, tab_start):
-    """The tab's YouTube text for the video with the tutorial: a line on the tutorial and the
-    vocal source (the link is in the description, not on the slide), chapters moved by shift."""
+    """The tab's YouTube text for the video with the tutorial: a line on the tutorial at the top, chapters moved
+    by shift, and the vocal credit and copyright note at the end, just before the tags (the link is in the
+    description, not on the slide)."""
     t = open(yt, encoding="utf-8").read()
     t = re.sub(r"(DESCRIPTION\n.*?\n)", lambda m: m.group(1) +
-               f"\nIt starts with a short tutorial: we listen to the first lines sung and find the notes by ear.\n"
-               f"🎤 Vocals in the tutorial: {singer} {url}\n"
-               f"The vocal clip is used for educational purposes only. If you are the copyright owner "
-               f"and would like it removed, please let me know and I will do so.\n", t, count=1, flags=re.S)
+               "\nIt starts with a short tutorial: we listen to the first lines sung and find the notes by ear.\n",
+               t, count=1, flags=re.S)
     chap = []
     for l in t.splitlines():
         m = re.fullmatch(r"(\d+):(\d\d) (.+)", l)
@@ -229,7 +247,11 @@ def youtube_text(yt, out, singer, url, shift, tab_start):
             chap.append(f"{mmss(tab_start if old == 0 else old + shift)} {m.group(3)}")
     t = re.sub(r"(?m)^\d+:\d\d .+\n?", "", t)
     t = re.sub(r"\n{3,}", "\n\n", t)
-    t = re.sub(r"\n\n(#)", "\n\n" + "\n".join(["0:00 Tutorial: finding the notes by ear"] + chap) + "\n\n\\1", t, count=1)
+    credit = (f"🎤 Vocals in the tutorial: {singer} {url}\n"
+              "The vocal clip is used for educational purposes only. If you are the copyright owner "
+              "and would like it removed, please let me know and I will do so.")
+    t = re.sub(r"\n\n(#)", lambda m: "\n\n" + "\n".join(["0:00 Tutorial: finding the notes by ear"] + chap) +
+               "\n\n" + credit + "\n\n#", t, count=1)
     open(out, "w", encoding="utf-8").write(t)
 
 
@@ -350,6 +372,7 @@ def main():
     open(syl_txt, "w", encoding="utf-8").write(" ".join(syllables(lines)) + "\n")
     run([PY, os.path.join(HERE, "align_lyrics.py"), vocals, syl_txt, syl_csv, "--offset", clip_start],
         stderr=subprocess.DEVNULL)
+    suspicious_alignment(syl_csv)
     n_fix = fix_short_syllables(syl_csv)
     if n_fix:
         print(f"lengthened {n_fix} too-short syllable(s) from the aligner")
@@ -377,7 +400,7 @@ def main():
     bpm, scale, year, taal = card_facts(yt)
     tut = os.path.join(out_dir, f"{version}_tutorial_only.mp4")
     run([PY, os.path.join(VIDEO, "tutorial_prototype.py"), lines_file, vocals, syl_csv,
-         "--clip-start", clip_start, "--bpm", bpm, "--vocal-db", str(a.vocal_db), "--pairs", a.pairs, "--whole", a.whole, "-o", tut])
+         "--clip-start", clip_start, "--bpm", bpm, "--vocal-db", str(a.vocal_db), "--pairs", a.pairs, "--whole", a.whole, "-o", tut] + retune_args(tab))
 
     slide = os.path.join(out_dir, f"{version}_tutorial_slide.png")
     cmd = [PY, os.path.join(VIDEO, "make_slide.py"), "--tab", tab, "--year", year, "--bpm", bpm, "--scale", scale,
@@ -393,7 +416,7 @@ def main():
                                capture_output=True, text=True, check=True).stdout)
     run(["ffmpeg", "-loglevel", "error", "-y", "-i", tut, "-i", tab_video, "-filter_complex",
          f"[0:v][1:v]xfade=transition=fade:duration=0.4:offset={dur - 0.4:.3f}[v];[0:a][1:a]acrossfade=d=0.4[a]",
-         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-tune", "stillimage",
+         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-tune", "stillimage",
          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", joined])
     final = os.path.join(out_dir, f"{version}_tutorial_with_intro.mp4")
     run([PY, os.path.join(VIDEO, "add_intro.py"), slide, PAPER, joined, "-o", final],

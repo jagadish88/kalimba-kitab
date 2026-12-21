@@ -1,0 +1,7 @@
+# v3 = v2 (rhythm checked vs the Geetabitan swaralipi) moved +6 tines from Sa=C (1) to Sa=Bb (7); first part only (sthayi, refrain,
+# Hethay dnaraye ... Hethay nityo, refrain); retune 7 (B4), 7' (B5) -> Bb and 3' (E5) -> Eb5; no tabla. Bb Major, 100 bpm.
+# In Anusmita Karmakar's key (own channel "sangeet" @anusmitakarmakar-u9t, HfgxQBuVepw, src002206): no voice shift (key -0.22).
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000975/v3.ktab data/raw_data/image/paper_texture_brown.png --bpm 100 --retune "B4:Bb4,E5:Eb5,B5:Bb5" -o data/intermediate_data/ktab/rs000975/v3.mp4
+python -m ktab tex data/intermediate_data/ktab/rs000975/v3.ktab
+python scripts/vocal_melody/make_tutorial.py rs000975 https://www.youtube.com/watch?v=HfgxQBuVepw --singer 'Anusmita Karmakar' --range 0:01.8-0:11.0 --version v3 --lines data/intermediate_data/vocal_melody/rs000975/tutorial_sthayi_v3.ktab
+python scripts/ktab_to_video/make_thumbnail.py "He Mor Chitto | Punyo Tirthe" -o data/intermediate_data/vocal_melody/rs000975/v3_tutorial_thumbnail.png

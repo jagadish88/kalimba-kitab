@@ -1,8 +1,8 @@
 TITLE
-Baro Asha Kore | Rabindra Sangeet | Kalimba Tabs | Number Notation
+Boro Asha Kore | Kalimba Tabs | Number Notation
 
 DESCRIPTION
-Learn to play the melody of 'Baro Asha Kore' (Boro asha kore esechhi go) on the kalimba with number tabs.
+Learn to play the melody of 'Boro Asha Kore' (Boro asha kore esechhi go) on the kalimba with number tabs.
 
 Written & composed by Rabindranath Tagore (1882)
 
@@ -20,4 +20,4 @@ Notes on this arrangement:
 1:01 Tumi na raakhile
 1:15 Oi je heri tamoso ghanoghora
 
-#BaroAshaKore #RabindraSangeet #KalimbaTabs #Kalimba
+#BoroAshaKore #RabindraSangeet #KalimbaTabs #Kalimba

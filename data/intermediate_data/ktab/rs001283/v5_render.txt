@@ -1,0 +1,6 @@
+# v5 = v4 moved from Sa=F (4) to Sa=C (1'), 4' retuned F5 -> F#5 (tivra Ma; the 3 shuddha-Ma "ko" notes stay a semitone high),
+# so Subrata Sengupta's voice (Sa=C, his own channel src002215) needs no pitch shift
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs001283/v5.ktab data/raw_data/image/paper_texture_brown.png --bpm 100 --taal dadra --sam 0 --retune "F:F#" -o data/intermediate_data/ktab/rs001283/v5_dadra.mp4
+python -m ktab tex data/intermediate_data/ktab/rs001283/v5.ktab
+python scripts/vocal_melody/make_tutorial.py rs001283 https://www.youtube.com/watch?v=kQjbfgxR2cs --singer 'Subrata Sengupta' --range 0:19.0-0:36.8 --version v5 --lines data/intermediate_data/vocal_melody/rs001283/tutorial_sthayi_v5.ktab
+python scripts/ktab_to_video/make_thumbnail.py "Klanti Amar | Khoma Karo" -o data/intermediate_data/vocal_melody/rs001283/v5_tutorial_thumbnail.png
