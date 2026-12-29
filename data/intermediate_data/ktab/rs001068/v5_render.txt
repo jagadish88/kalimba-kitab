@@ -1,0 +1,7 @@
+# v5 = v4 without the repeated refrain before the closing line (fits the songbook on one Tab Fold). No tutorial (user, 2026-12-29). No tabla.
+# First note at 4.0 s in v5_with_intro.mp4 (intro 2.5 s + lead-in 1.5 s); chapter times = tab line starts at 105 bpm + 4.0 s.
+python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs001068/v5.ktab data/raw_data/image/paper_texture_brown.png --bpm 105 -o data/intermediate_data/ktab/rs001068/v5.mp4
+python scripts/ktab_to_video/make_slide.py "Jakhon Porbe Na Mor" --tab data/intermediate_data/ktab/rs001068/v5.ktab --year 1916 --bpm 105 --scale 'C Major' --paper data/raw_data/image/paper_texture_brown.png -o data/intermediate_data/ktab/rs001068/v5_slide.png
+python scripts/ktab_to_video/add_intro.py data/intermediate_data/ktab/rs001068/v5_slide.png data/raw_data/image/paper_texture_brown.png data/intermediate_data/ktab/rs001068/v5.mp4 -o data/intermediate_data/ktab/rs001068/v5_with_intro.mp4
+# thumbnail: v4_thumbnail.png copied (same title)
+# 2026-12-29: slide title shortened to 'Jakhon Porbe Na Mor' (user; as in the book and YouTube title); ktab @title unchanged

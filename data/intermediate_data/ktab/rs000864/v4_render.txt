@@ -3,7 +3,8 @@
 # In Ritu Saha Agarwal's key (her own channel, 129 subscribers, eqlQvxgHWcQ): NO voice shift. No tabla (default).
 python scripts/ktab_to_video/kalimba_video.py data/intermediate_data/ktab/rs000864/v4.ktab data/raw_data/image/paper_texture_brown.png --bpm 200 --retune "B4:Bb4,B5:Bb5" -o data/intermediate_data/ktab/rs000864/v4.mp4
 python -m ktab tex data/intermediate_data/ktab/rs000864/v4.ktab
-python scripts/ktab_to_video/make_slide.py --tab data/intermediate_data/ktab/rs000864/v4.ktab --year 1927 --bpm 200 --scale 'B♭ Lydian' --paper data/raw_data/image/paper_texture_brown.png -o data/intermediate_data/ktab/rs000864/v4_slide.png
+python scripts/ktab_to_video/make_slide.py "Eso He Boishakh" --tab data/intermediate_data/ktab/rs000864/v4.ktab --year 1927 --bpm 200 --scale 'B♭ Lydian' --paper data/raw_data/image/paper_texture_brown.png -o data/intermediate_data/ktab/rs000864/v4_slide.png
 python scripts/ktab_to_video/add_intro.py data/intermediate_data/ktab/rs000864/v4_slide.png data/raw_data/image/paper_texture_brown.png data/intermediate_data/ktab/rs000864/v4.mp4 -o data/intermediate_data/ktab/rs000864/v4_with_intro.mp4
 # tutorial NOT made: Ritu (src002228) sings 30-50 cents flat of her in-tune Bb accompaniment (make_tutorial: -0.52 st); Dr Sovon (J52c7RJhLh4) pitch unsteady.
-python scripts/ktab_to_video/make_thumbnail.py "Eso Eso | He Boishakh" -o data/intermediate_data/ktab/rs000864/v4_thumbnail.png
+python scripts/ktab_to_video/make_thumbnail.py "Eso He | Boishakh" -o data/intermediate_data/ktab/rs000864/v4_thumbnail.png
+# 2026-12-29: renamed Eso He Boishakh (user; as in the book): slide, thumbnail, YouTube text
